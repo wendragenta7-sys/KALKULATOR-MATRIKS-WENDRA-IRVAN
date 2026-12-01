@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+  <!-- Google Analytics 4: ganti G-XXXXXXXXXX dengan Measurement ID milik Anda.
+       Hapus komentar ini dan aktifkan kode setelah membuat properti GA4. -->
+  <!--
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+  -->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Matriks Pro</title>
+<style>
+:root{
+  --bg:#080d1b;--panel:#111a2e;--panel2:#16223a;--line:#293956;
+  --text:#eef4ff;--muted:#9aabc7;--accent:#6d8cff;--accent2:#20d6c3;
+  --danger:#ff7185;--shadow:0 22px 60px rgba(0,0,0,.35)
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:28px;color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  background:linear-gradient(180deg,#0a1020 0%,#0c1424 55%,#080d18 100%)}
+.container{max-width:1450px;margin:auto}
+header{text-align:left;margin:8px 0 22px;padding:18px 4px;border-bottom:1px solid #293956}
+.logo{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;
+  border-radius:10px;background:#1b3154;color:#a9c2ff;font-size:22px;margin:0 12px 0 0;vertical-align:middle}
+h1{display:inline;font-size:clamp(25px,3vw,36px);margin:0;letter-spacing:-.6px;vertical-align:middle}
+header p{color:var(--muted);margin:10px 0 0 56px}
+.card{background:linear-gradient(145deg,rgba(19,30,52,.96),rgba(13,22,40,.96));
+  border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.toolbar{display:grid;grid-template-columns:repeat(3,minmax(160px,1fr));gap:14px;margin-bottom:18px}
+.field label{display:block;font-weight:700;color:#cbd8f0;font-size:13px;margin:0 0 8px}
+select,input,button{font:inherit}
+select,.dimension-input,.matrix-grid input{width:100%;color:var(--text);background:#0b1426;
+  border:1px solid #344665;border-radius:11px;padding:12px;outline:none}
+select:focus,.dimension-input:focus,.matrix-grid input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #6d8cff25}
+.dimension-panel{display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding:16px;
+  background:#0b1426a8;border:1px solid var(--line);border-radius:15px;margin-bottom:20px}
+.dimension-panel .field{width:130px}
+.dimension-panel .hint{color:var(--muted);font-size:12px;flex:1;min-width:180px;line-height:1.5}
+.matrices{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.matrix-card{min-width:0;background:#0b1426;border:1px solid var(--line);border-radius:16px;padding:16px}
+.matrix-card h2{font-size:17px;margin:0 0 12px;display:flex;justify-content:space-between;gap:10px}
+.matrix-size{font-size:12px;color:var(--accent2);font-weight:600}
+.matrix-scroll{overflow:auto;max-height:520px;padding:3px}
+.matrix-grid{display:grid;gap:6px;width:max-content;min-width:100%}
+.matrix-grid input{width:82px;min-width:82px;text-align:center;padding:9px 5px;border-radius:8px;font-size:14px}
+.actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+button{border:0;border-radius:12px;padding:13px 20px;font-weight:800;cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.primary{color:white;background:linear-gradient(110deg,#5278ff,#7357e8);box-shadow:0 8px 22px #526fff40;flex:1}
+.secondary{color:#dce7ff;background:#263752;border:1px solid #405574}
+.result{margin-top:20px;display:none}
+.result h2{margin:0 0 14px}
+.result-content{overflow:auto}
+.steps{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.steps h3{font-size:16px;margin:0 0 12px;color:#dce7ff}
+.step-list{display:grid;gap:9px}
+.step{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:12px;background:#101d32;border:1px solid #293d5b;border-radius:11px;line-height:1.55}
+.step-no{width:26px;height:26px;display:grid;place-items:center;background:#263e68;color:#c9d8ff;border-radius:8px;font-size:12px;font-weight:800}
+.step p{margin:0;color:#d4def0;font-size:13px}
+.step code{color:#9fe9df;font-family:Consolas,monospace;white-space:normal;overflow-wrap:anywhere}
+.step-note{font-size:12px;color:var(--muted);margin:10px 0 0}
+.mathline{display:block;margin-top:5px;color:#a9c2ff;font-family:Consolas,monospace;font-size:12px;overflow-wrap:anywhere}
+.result-badge{display:inline-block;margin:0 0 12px;padding:5px 9px;border-radius:6px;background:#182e3c;border:1px solid #285264;color:#a5e8dd;font-size:11px;font-weight:700;letter-spacing:.4px}
+.result-matrix{border-collapse:separate;border-spacing:5px;margin:0}
+.result-matrix td{min-width:65px;text-align:center;padding:10px 12px;background:#1b2a45;border:1px solid #304563;border-radius:8px;font-variant-numeric:tabular-nums}
+.scalar{font-size:30px;font-weight:800;color:var(--accent2);padding:16px}
+.error{padding:14px;border-radius:12px;background:#431d2a;border:1px solid #a8415a;color:#ffd4dc}
+.note{color:var(--muted);font-size:12px;line-height:1.6;margin-top:18px}
+.pill{display:inline-block;color:#9cefe5;background:#123b40;border:1px solid #1c6868;padding:5px 9px;border-radius:30px;font-size:11px}
+@media(max-width:850px){.toolbar{grid-template-columns:1fr 1fr}.matrices{grid-template-columns:1fr}}
+@media(max-width:520px){body{padding:13px}.toolbar{grid-template-columns:1fr}.card{padding:14px}.dimension-panel .field{width:calc(50% - 8px)}}
+
+.visual-steps{display:grid;gap:14px;margin-top:14px}
+.visual-step{padding:15px;background:#0b1426;border:1px solid #344665;border-radius:14px}
+.visual-step h4{margin:0 0 7px;color:#dce7ff;font-size:14px}
+.visual-step .explain{margin:0 0 12px;color:#c3d1e8;font-size:13px;line-height:1.6}
+.visual-matrices{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.visual-matrix-wrap{min-width:0}
+.visual-matrix-title{font-size:11px;color:#9fe9df;font-weight:700;margin:0 0 5px}
+.visual-matrix{border-collapse:separate;border-spacing:3px}
+.visual-matrix td{min-width:34px;padding:6px 8px;text-align:center;background:#1b2a45;border:1px solid #304563;border-radius:5px;color:#eef4ff;font:12px Consolas,monospace}
+.visual-arrow{font-size:22px;color:#20d6c3;font-weight:800}
+.visual-truncated{font-size:11px;color:#9aabc7;margin-top:5px}
+
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <span class="logo">▦</span>
+  <h1>Kalkulator Matriks</h1>
+  <p>Alat bantu perhitungan matriks untuk latihan dan pembelajaran</p>
+</header>
+
+<main class="card">
+  <div class="toolbar">
+    <div class="field">
+      <label for="operation">PILIH JENIS PERHITUNGAN</label>
+      <select id="operation">
+        <option value="add">Penjumlahan (A + B)</option>
+        <option value="subtract">Pengurangan (A − B)</option>
+        <option value="multiply">Perkalian (A × B)</option>
+        <option value="transpose">Transpose (Aᵀ)</option>
+        <option value="det">Determinan det(A)</option>
+        <option value="adjoint">Adjoint adj(A)</option>
+        <option value="inverse">Invers A⁻¹</option>
+        <option value="rref">RREF (Bentuk Eselon Baris Tereduksi)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="rowsA">JUMLAH BARIS MATRIKS A</label>
+      <input class="dimension-input" id="rowsA" type="number" min="1" max="100" value="3">
+    </div>
+    <div class="field">
+      <label for="colsA">JUMLAH KOLOM MATRIKS A</label>
+      <input class="dimension-input" id="colsA" type="number" min="1" max="100" value="3">
+    </div>
+  </div>
+
+  <div class="dimension-panel" id="bDimensions">
+    <div class="field">
+      <label for="rowsB">JUMLAH BARIS MATRIKS B</label>
+      <input class="dimension-input" id="rowsB" type="number" min="1" max="100" value="3">
+    </div>
+    <div class="field">
+      <label for="colsB">JUMLAH KOLOM MATRIKS B</label>
+      <input class="dimension-input" id="colsB" type="number" min="1" max="100" value="3">
+    </div>
+    <div class="hint">Ukuran matriks dapat diatur secara bebas dari 1 × 1 sampai 100 × 100. Untuk perkalian, kolom A harus sama dengan baris B.</div>
+  </div>
+
+  <div class="matrices">
+    <section class="matrix-card">
+      <h2><span>Matriks A</span><span class="matrix-size" id="labelA">3 × 3</span></h2>
+      <div class="matrix-scroll"><div id="matrixA" class="matrix-grid"></div></div>
+    </section>
+    <section class="matrix-card" id="matrixBCard">
+      <h2><span>Matriks B</span><span class="matrix-size" id="labelB">3 × 3</span></h2>
+      <div class="matrix-scroll"><div id="matrixB" class="matrix-grid"></div></div>
+    </section>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="calculate">✦ Hitung Matriks</button>
+    <button class="secondary" id="reset">↺ Reset</button>
+  </div>
+
+  <section class="card result" id="result">
+    <h2 id="resultTitle">Hasil Perhitungan</h2>
+    <div class="result-content" id="resultContent"></div>
+  </section>
+  <div class="note"><span class="pill">CATATAN</span><br>
+    Input ukuran maksimum 100 baris dan 100 kolom. RREF menggunakan metode eliminasi Gauss-Jordan dengan pemilihan elemen utama. Determinan dan invers menggunakan eliminasi numerik. Operasi adjoint dibatasi sampai matriks 8 × 8 agar proses tetap ringan.
+  </div>
+</main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const binaryOps = ['add','subtract','multiply'];
+const clampSize = v => Math.max(1, Math.min(100, Number.parseInt(v,10) || 1));
+function dimensions(id){return clampSize($(id).value)}
+function readDims(){return {ra:dimensions('rowsA'),ca:dimensions('colsA'),rb:dimensions('rowsB'),cb:dimensions('colsB')}}
+function makeGrid(id,r,c,oldValues=null){
+  const el=$(id); el.innerHTML=''; el.style.gridTemplateColumns=`repeat(${c},82px)`;
+  const frag=document.createDocumentFragment();
+  for(let i=0;i<r;i++) for(let j=0;j<c;j++){
+    const input=document.createElement('input');
+    input.type='number'; input.step='any'; input.value=oldValues?.[i]?.[j] ?? 0;
+    input.setAttribute('aria-label',`Baris ${i+1} kolom ${j+1}`);
+    input.dataset.r=i;input.dataset.c=j;frag.appendChild(input);
+  }
+  el.appendChild(frag);
+}
+function getMatrix(id,r,c){
+  const inputs=$(id).querySelectorAll('input');
+  return Array.from({length:r},(_,i)=>Array.from({length:c},(_,j)=>{
+    const v=Number(inputs[i*c+j].value);
+    if(!Number.isFinite(v)) throw new Error('Semua elemen matriks harus berupa angka yang valid.');
+    return v;
+  }));
+}
+function rebuild(){
+  const {ra,ca,rb,cb}=readDims();
+  ['rowsA','colsA','rowsB','colsB'].forEach(id=>$(id).value=clampSize($(id).value));
+  $('labelA').textContent=`${ra} × ${ca}`;$('labelB').textContent=`${rb} × ${cb}`;
+  makeGrid('matrixA',ra,ca);makeGrid('matrixB',rb,cb);
+  updateOperation();
+}
+function updateOperation(){
+  const binary=binaryOps.includes($('operation').value);
+  $('bDimensions').style.display=binary?'flex':'none';
+  $('matrixBCard').style.display=binary?'block':'none';
+}
+function transpose(A){return A[0].map((_,j)=>A.map(row=>row[j]));}
+function add(A,B){return A.map((r,i)=>r.map((v,j)=>v+B[i][j]));}
+function subtract(A,B){return A.map((r,i)=>r.map((v,j)=>v-B[i][j]));}
+function multiply(A,B){return A.map(row=>B[0].map((_,j)=>row.reduce((s,v,k)=>s+v*B[k][j],0)));}
+function rref(input){
+  const A=input.map(row=>row.slice()), rows=A.length, cols=A[0].length;
+  let lead=0, pivotCount=0; const eps=1e-10, steps=[], visual=[];
+  for(let r=0;r<rows && lead<cols;r++){
+    let pivot=r;
+    for(let i=r+1;i<rows;i++) if(Math.abs(A[i][lead])>Math.abs(A[pivot][lead])) pivot=i;
+    if(Math.abs(A[pivot][lead])<eps){
+      steps.push(`Kolom ${lead+1}: tidak ditemukan elemen utama yang tidak bernilai nol, lanjut ke kolom berikutnya.`);
+      for(let i=r;i<rows;i++) A[i][lead]=0;
+      lead++;r--;continue;
+    }
+    if(pivot!==r){[A[pivot],A[r]]=[A[r],A[pivot]];steps.push(`Tukar baris: R${r+1} ↔ R${pivot+1} agar elemen utama dengan nilai terbesar berada di baris kerja.`);visual.push({title:'Setelah pertukaran baris',text:`Baris ${r+1} dan baris ${pivot+1} ditukar agar elemen utama berada pada posisi yang tepat.`,matrix:A.map(row=>row.slice())});}
+    const divisor=A[r][lead];
+    for(let j=0;j<cols;j++) A[r][j]/=divisor;
+    steps.push(`Ubah elemen utama menjadi 1: R${r+1} → R${r+1} ÷ (${fmt(divisor)}).`);
+    visual.push({title:'Membuat elemen utama menjadi 1',text:`Seluruh elemen pada baris ${r+1} dibagi ${fmt(divisor)}. Dengan demikian, elemen utama pada kolom ${lead+1} menjadi 1.`,matrix:A.map(row=>row.slice())});
+    for(let i=0;i<rows;i++) if(i!==r){
+      const factor=A[i][lead];
+      if(Math.abs(factor)>eps){
+        for(let j=0;j<cols;j++) A[i][j]-=factor*A[r][j];
+        steps.push(`Nolkan elemen pada kolom elemen utama: R${i+1} → R${i+1} − (${fmt(factor)})R${r+1}.`);
+        visual.push({title:'Menghilangkan elemen lain pada kolom pivot',text:`Baris ${i+1} dikurangi ${fmt(factor)} kali baris ${r+1}. Tujuannya membuat elemen pada kolom pivot menjadi 0.`,matrix:A.map(row=>row.slice())});
+      }
+    }
+    pivotCount++;lead++;
+  }
+  const finalMatrix=A.map(row=>row.map(v=>Math.abs(v)<eps?0:v));
+  visual.push({title:'Hasil akhir RREF',text:'Semua elemen utama bernilai 1 dan elemen lain pada kolom pivot bernilai 0.',matrix:finalMatrix.map(row=>row.slice())});
+  return {matrix:finalMatrix,rank:pivotCount,steps,visual};
+}
+function determinantWithSteps(A){
+  const n=A.length;if(!A.every(row=>row.length===n))throw new Error('Determinan hanya dapat dihitung pada matriks persegi.');
+  const M=A.map(row=>row.slice());let sign=1,det=1;const steps=[],visual=[];
+  for(let k=0;k<n;k++){
+    let p=k;for(let i=k+1;i<n;i++)if(Math.abs(M[i][k])>Math.abs(M[p][k]))p=i;
+    if(Math.abs(M[p][k])<1e-12){steps.push(`Elemen utama pada kolom ${k+1} bernilai nol; determinan matriks adalah 0.`);return {value:0,steps};}
+    if(p!==k){[M[p],M[k]]=[M[k],M[p]];sign*=-1;steps.push(`Tukar baris R${k+1} dengan R${p+1}; tanda determinan berubah.`);visual.push({title:'Setelah pertukaran baris',text:`Baris ${k+1} dan baris ${p+1} ditukar. Setiap pertukaran baris mengubah tanda determinan.`,matrix:M.map(row=>row.slice())});}
+    const pivot=M[k][k];det*=pivot;
+    steps.push(`Ambil elemen utama a${k+1}${k+1} = ${fmt(pivot)}.`);
+    for(let i=k+1;i<n;i++){
+      const f=M[i][k]/pivot;
+      if(Math.abs(f)>1e-12){
+        for(let j=k+1;j<n;j++)M[i][j]-=f*M[k][j];
+        M[i][k]=0;
+        steps.push(`Eliminasi elemen di bawah pivot: R${i+1} → R${i+1} − (${fmt(f)})R${k+1}.`);
+        visual.push({title:'Eliminasi baris',text:`Baris ${i+1} dikurangi ${fmt(f)} kali baris ${k+1} untuk membuat elemen di bawah elemen utama menjadi nol.`,matrix:M.map(row=>row.slice())});
+      }
+    }
+  }
+  const value=sign*det;
+  steps.push(`Kalikan seluruh elemen diagonal hasil eliminasi dan perhitungkan pertukaran baris: det(A) = ${fmt(value)}.`);
+  visual.push({title:'Matriks segitiga atas',text:'Determinan diperoleh dari hasil kali elemen diagonal utama, dengan memperhatikan perubahan tanda akibat pertukaran baris.',matrix:M.map(row=>row.slice())});
+  return {value,steps,visual};
+}
+function minor(A,ri,cj){return A.filter((_,i)=>i!==ri).map(row=>row.filter((_,j)=>j!==cj));}
+function adjoint(A){
+  const n=A.length;if(n===1)return [[1]];
+  return transpose(A.map((row,i)=>row.map((_,j)=>((i+j)%2?-1:1)*determinantWithSteps(minor(A,i,j)).value)));
+}
+function inverseWithSteps(A){
+  const n=A.length;if(!A.every(row=>row.length===n))throw new Error('Invers hanya dapat dihitung pada matriks persegi.');
+  const aug=A.map((row,i)=>row.concat(Array.from({length:n},(_,j)=>i===j?1:0))),steps=[],visual=[];
+  steps.push('Susun matriks gabungan [A | I], yaitu matriks A berdampingan dengan matriks identitas.');
+  visual.push({title:'Langkah 1 — Susun matriks gabungan',text:'Matriks A diletakkan di sebelah kiri dan matriks identitas I di sebelah kanan.',matrix:aug.map(row=>row.slice()),split:n});
+  for(let k=0;k<n;k++){
+    let p=k;for(let i=k+1;i<n;i++)if(Math.abs(aug[i][k])>Math.abs(aug[p][k]))p=i;
+    if(Math.abs(aug[p][k])<1e-12)throw new Error('Matriks tidak memiliki invers karena nilai determinannya sama dengan 0.');
+    if(p!==k){[aug[p],aug[k]]=[aug[k],aug[p]];steps.push(`Tukar baris R${k+1} ↔ R${p+1} untuk mendapatkan elemen utama yang tidak nol.`);visual.push({title:'Pertukaran baris',text:`Baris ${k+1} dan baris ${p+1} ditukar agar elemen utama tidak bernilai nol.`,matrix:aug.map(row=>row.slice()),split:n});}
+    const d=aug[k][k];for(let j=0;j<2*n;j++)aug[k][j]/=d;
+    steps.push(`Jadikan elemen utama pada kolom ${k+1} bernilai 1: R${k+1} → R${k+1} ÷ (${fmt(d)}).`);
+    visual.push({title:'Buat elemen utama menjadi 1',text:`Baris ${k+1} dibagi ${fmt(d)} sehingga elemen utama pada kolom ${k+1} menjadi 1.`,matrix:aug.map(row=>row.slice()),split:n});
+    for(let i=0;i<n;i++)if(i!==k){
+      const f=aug[i][k];
+      if(Math.abs(f)>1e-12){
+        for(let j=0;j<2*n;j++)aug[i][j]-=f*aug[k][j];
+        steps.push(`Hilangkan elemen lain pada kolom ${k+1}: R${i+1} → R${i+1} − (${fmt(f)})R${k+1}.`);
+        visual.push({title:'Nolkan elemen pada kolom pivot',text:`Baris ${i+1} dikurangi ${fmt(f)} kali baris ${k+1}. Operasi ini diterapkan pada bagian kiri dan kanan matriks gabungan.`,matrix:aug.map(row=>row.slice()),split:n});
+      }
+    }
+  }
+  steps.push('Setelah bagian kiri berubah menjadi matriks identitas, bagian kanan merupakan invers dari A.');
+  visual.push({title:'Hasil akhir matriks invers',text:'Bagian kiri sudah menjadi matriks identitas. Bagian kanan adalah A⁻¹.',matrix:aug.map(row=>row.slice()),split:n});
+  return {matrix:aug.map(row=>row.slice(n)),steps,visual};
+}
+function fmt(n){if(Math.abs(n)<1e-10)n=0;return Number(n.toFixed(6)).toString();}
+function showMatrix(A){
+  return `<div class="matrix-scroll"><table class="result-matrix"><tbody>${A.map(row=>`<tr>${row.map(v=>`<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+
+function visualMatrixHTML(A,title,split=null){
+  const maxR=8,maxC=8,rows=A.slice(0,maxR),shownCols=Math.min(A[0]?.length||0,maxC);
+  const table=rows.map(row=>'<tr>'+row.slice(0,shownCols).map((v,j)=>{
+    const divider=split!==null&&j===split-1?'border-right:3px solid #20d6c3;':'';
+    return `<td style="${divider}">${fmt(v)}</td>`;
+  }).join('')+(A[0].length>maxC?'<td>…</td>':'')+'</tr>').join('');
+  return `<div class="visual-matrix-wrap"><div class="visual-matrix-title">${escapeHTML(title)}</div><table class="visual-matrix"><tbody>${table}</tbody></table>${A.length>maxR||A[0].length>maxC?`<div class="visual-truncated">Pratinjau ${Math.min(A.length,maxR)} × ${shownCols} dari ${A.length} × ${A[0].length}</div>`:''}</div>`;
+}
+function renderVisualSteps(items){
+  if(!items||!items.length)return '';
+  return `<div class="steps"><h3>Urutan Langkah dalam Bentuk Matriks</h3><div class="visual-steps">${items.slice(0,80).map((s,i)=>{
+    const matrix=visualMatrixHTML(s.matrix,s.split===undefined?'Bentuk matriks setelah langkah ini':'Matriks gabungan [A | I]',s.split??null);
+    return `<article class="visual-step"><h4>${i+1}. ${escapeHTML(s.title)}</h4><p class="explain">${escapeHTML(s.text)}</p><div class="visual-matrices">${matrix}</div></article>`;
+  }).join('')}</div>${items.length>80?'<p class="step-note">Pratinjau dibatasi 80 tahap agar halaman tetap ringan.</p>':''}</div>`;
+}
+function renderSteps(steps,heading='Langkah-Langkah Pengerjaan'){
+  if(!steps || !steps.length)return '';
+  const max=120,shown=steps.slice(0,max);
+  return `<div class="steps"><h3>${heading}</h3><div class="step-list">${shown.map((s,i)=>`<div class="step"><span class="step-no">${i+1}</span><p>${escapeHTML(s)}</p></div>`).join('')}</div>${steps.length>max?`<p class="step-note">Ditampilkan ${max} dari ${steps.length} langkah agar halaman tetap ringan.</p>`:''}</div>`;
+}
+function calculate(){
+  try{
+    const op=$('operation').value,{ra,ca,rb,cb}=readDims(),A=getMatrix('matrixA',ra,ca);
+    let result,title,steps=[],visualSteps=[],extra='';
+    if(op==='add'||op==='subtract'||op==='multiply'){
+      const B=getMatrix('matrixB',rb,cb);
+      if(op!=='multiply'&&(ra!==rb||ca!==cb))throw new Error('Penjumlahan dan pengurangan memerlukan ukuran matriks A dan B yang sama.');
+      if(op==='multiply'&&ca!==rb)throw new Error('Perkalian tidak dapat dilakukan: jumlah kolom A harus sama dengan jumlah baris B.');
+      if(op==='add'||op==='subtract'){
+        result=op==='add'?add(A,B):subtract(A,B);
+        title=op==='add'?'Hasil Penjumlahan':'Hasil Pengurangan';
+        steps.push(`Periksa ukuran: matriks A dan B sama-sama berukuran ${ra} × ${ca}.`);
+        steps.push(op==='add'?'Jumlahkan elemen yang berada pada posisi baris dan kolom yang sama.':'Kurangkan elemen matriks B dari elemen matriks A pada posisi yang sama.');
+        visualSteps.push({title:'Matriks yang akan dioperasikan',text:'Perhatikan posisi elemen yang bersesuaian. Operasi dilakukan antara elemen pada baris dan kolom yang sama.',matrix:A});
+        visualSteps.push({title:'Matriks kedua',text:'Matriks B menjadi pasangan operasi bagi setiap elemen pada matriks A.',matrix:B});
+        visualSteps.push({title:'Hasil operasi',text:op==='add'?'Setiap elemen A dijumlahkan dengan elemen B pada posisi yang sama.':'Setiap elemen B dikurangkan dari elemen A pada posisi yang sama.',matrix:result});
+        const limit=60;
+        for(let i=0;i<ra&&steps.length<limit;i++)for(let j=0;j<ca&&steps.length<limit;j++)
+          steps.push(`Elemen hasil baris ${i+1}, kolom ${j+1}: ${fmt(A[i][j])} ${op==='add'?'+':'−'} ${fmt(B[i][j])} = ${fmt(result[i][j])}.`);
+        if(ra*ca>limit-2)steps.push('Sebagian contoh perhitungan elemen tidak ditampilkan karena jumlah elemennya besar; aturan operasi yang sama berlaku untuk seluruh elemen.');
+      }else{
+        result=multiply(A,B);title='Hasil Perkalian';
+        steps.push(`Ukuran A (${ra} × ${ca}) dan B (${rb} × ${cb}) memenuhi syarat karena kolom A = baris B (${ca}).`);
+        steps.push('Kalikan setiap baris pada A dengan setiap kolom pada B, lalu jumlahkan hasil perkaliannya.');
+        visualSteps.push({title:'Matriks A',text:'Setiap baris pada matriks A akan dipasangkan dengan kolom pada matriks B.',matrix:A});
+        visualSteps.push({title:'Matriks B',text:'Kolom-kolom pada matriks B digunakan untuk menghitung elemen hasil perkalian.',matrix:B});
+        visualSteps.push({title:'Matriks hasil C = A × B',text:`Contoh elemen pertama: C₁₁ dihitung dengan mengalikan baris pertama A dan kolom pertama B, kemudian menjumlahkan hasilnya.`,matrix:result});
+        let shown=0;
+        for(let i=0;i<ra&&shown<55;i++)for(let j=0;j<cb&&shown<55;j++){
+          const terms=A[i].map((v,k)=>`${fmt(v)}×${fmt(B[k][j])}`).join(' + ');
+          steps.push(`C${i+1}${j+1} = ${terms} = ${fmt(result[i][j])}.`);shown++;
+        }
+        if(ra*cb>55)steps.push(`Masih ada ${ra*cb-55} elemen hasil lain yang dihitung dengan cara baris × kolom yang sama.`);
+      }
+    }else if(op==='transpose'){
+      result=transpose(A);title='Hasil Transpose';
+      steps.push(`Matriks awal berukuran ${ra} × ${ca}.`);
+      steps.push('Tukar posisi baris menjadi kolom: elemen pada posisi (i, j) berpindah ke posisi (j, i).');
+      steps.push(`Ukuran hasil transpose menjadi ${ca} × ${ra}.`);
+      visualSteps.push({title:'Matriks sebelum transpose',text:'Catat posisi baris dan kolom pada matriks awal.',matrix:A});
+      visualSteps.push({title:'Matriks setelah transpose',text:'Baris pertama berubah menjadi kolom pertama, baris kedua menjadi kolom kedua, dan seterusnya.',matrix:result});
+      for(let i=0;i<Math.min(ra,8);i++)steps.push(`Baris ${i+1} pada A menjadi kolom ${i+1} pada hasil.`);
+    }else if(op==='rref'){
+      const reduced=rref(A);result=reduced.matrix;title='Bentuk Eselon Baris Tereduksi (RREF)';
+      extra=`<div class="result-badge">TINGKAT MATRIKS: ${reduced.rank}</div>`;
+      steps.push('Gunakan eliminasi Gauss-Jordan untuk mengubah matriks ke bentuk eselon baris tereduksi.');
+      steps.push('Pilih elemen utama yang tidak bernilai nol pada setiap kolom, tukar baris bila diperlukan, lalu ubah pivot menjadi 1.');
+      steps.push('Gunakan operasi baris elementer untuk mengubah semua elemen lain pada kolom elemen utama menjadi 0.');
+      steps.push(...reduced.steps);
+      visualSteps.push({title:'Matriks awal',text:'Inilah matriks sebelum dilakukan operasi baris elementer.',matrix:A});
+      visualSteps.push(...reduced.visual);
+      steps.push(`Jumlah elemen utama yang diperoleh adalah ${reduced.rank}, sehingga tingkat matriks = ${reduced.rank}.`);
+    }else if(op==='det'){
+      if(ra!==ca)throw new Error('Determinan hanya dapat dihitung untuk matriks persegi.');
+      const d=determinantWithSteps(A);result=d.value;steps=d.steps;title='Determinan Matriks A';
+      visualSteps.push({title:'Matriks awal',text:'Determinan hanya dapat dihitung untuk matriks persegi. Matriks ini akan diubah menjadi bentuk segitiga atas melalui eliminasi baris.',matrix:A});
+      visualSteps.push(...(d.visual||[]));
+      steps.unshift(`Matriks A berukuran ${ra} × ${ca}, sehingga determinan dapat dihitung.`);
+    }else if(op==='inverse'){
+      if(ra!==ca)throw new Error('Invers hanya dapat dihitung untuk matriks persegi.');
+      const inv=inverseWithSteps(A);result=inv.matrix;steps=inv.steps;title='Hasil Invers';
+      visualSteps.push(...inv.visual);
+      steps.unshift(`Matriks A berukuran ${ra} × ${ca}. Invers dicari dengan metode Gauss-Jordan.`);
+    }else{
+      if(ra!==ca)throw new Error('Adjoint hanya dapat dihitung untuk matriks persegi.');
+      if(ra>8)throw new Error('Untuk menjaga performa, operasi adjoint dibatasi sampai ukuran 8 × 8.');
+      result=adjoint(A);title='Hasil Adjoint';
+      const cofactor=A.map((row,i)=>row.map((_,j)=>((i+j)%2?-1:1)*determinantWithSteps(minor(A,i,j)).value));
+      visualSteps.push({title:'Matriks awal',text:'Untuk memperoleh adjoint, hitung kofaktor dari setiap elemen matriks.',matrix:A});
+      visualSteps.push({title:'Matriks kofaktor',text:'Setiap elemen diisi dengan determinan anak matriks disertai tanda sesuai pola kofaktor.',matrix:cofactor});
+      visualSteps.push({title:'Transpose matriks kofaktor',text:'Tukar baris menjadi kolom. Hasilnya adalah matriks adjoint.',matrix:result});
+      steps.push('Hitung determinan anak matriks untuk setiap elemen matriks, lalu beri tanda sesuai pola kofaktor (+, −, +, ...).');
+      steps.push('Susun seluruh kofaktor menjadi matriks kofaktor.');
+      steps.push('Transpose matriks kofaktor tersebut untuk memperoleh adjoint.');
+      steps.push(`Hasil adjoint memiliki ukuran yang sama, yaitu ${ra} × ${ca}.`);
+      for(let i=0;i<ra;i++)for(let j=0;j<ca;j++)steps.push(`Kofaktor C${i+1}${j+1} = ${((i+j)%2?-1:1)<0?'−':''}det(anak matriks baris ${i+1}, kolom ${j+1}) = ${fmt(transpose(result)[i][j])}.`);
+    }
+    $('resultTitle').textContent=title;
+    $('resultContent').innerHTML=extra+(typeof result==='number'?`<div class="scalar">${fmt(result)}</div>`:showMatrix(result))+renderVisualSteps(visualSteps)+renderSteps(steps);
+    $('result').style.display='block';
+    $('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(e){
+    $('resultTitle').textContent='Periksa Masukan';
+    $('resultContent').innerHTML=`<div class="error">${escapeHTML(e.message)}</div>`;
+    $('result').style.display='block';
+  }
+}
+function resetAll(){
+  $('operation').value='add';$('rowsA').value=3;$('colsA').value=3;$('rowsB').value=3;$('colsB').value=3;
+  $('result').style.display='none';rebuild();
+}
+['rowsA','colsA','rowsB','colsB'].forEach(id=>$(id).addEventListener('change',rebuild));
+$('operation').addEventListener('change',updateOperation);
+$('calculate').addEventListener('click',calculate);
+$('reset').addEventListener('click',resetAll);
+rebuild();
+</script>
+</body>
+</html>
